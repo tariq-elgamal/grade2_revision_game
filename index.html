@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 2 Revision Game – Al-Faisaliya Schools</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --math:    #F9A825;
+    --english: #1E88E5;
+    --science: #43A047;
+    --arabic:  #E53935;
+    --bg: #F0F4FF;
+    --card: #ffffff;
+    --text: #1a1a2e;
+    --muted: #5a6080;
+    --radius: 16px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.10);
+  }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 0 60px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    width: 100%;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    padding: 22px 24px 18px;
+    text-align: center;
+    color: white;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+  }
+  header .school { font-size: 13px; opacity: 0.7; letter-spacing: 0.5px; margin-bottom: 4px; }
+  header h1 { font-family: 'Fredoka One', cursive; font-size: 32px; letter-spacing: 1px; color: #FFD54F; }
+  header .sub { font-size: 14px; opacity: 0.8; margin-top: 4px; }
+
+  /* ── SCREENS ── */
+  .screen { width: 100%; max-width: 760px; padding: 32px 20px; display: none; animation: fadeIn 0.3s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+
+  /* ── SUBJECT SELECT ── */
+  .subject-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 8px; }
+  .subject-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 32px 20px 28px;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    border: 3px solid transparent;
+    transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+    position: relative;
+    overflow: hidden;
+  }
+  .subject-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+  }
+  .subject-card.math::before   { background: var(--math); }
+  .subject-card.english::before{ background: var(--english); }
+  .subject-card.science::before{ background: var(--science); }
+  .subject-card.arabic::before { background: var(--arabic); }
+  .subject-card:hover { transform: translateY(-4px); box-shadow: 0 8px 32px rgba(0,0,0,0.15); }
+  .subject-card.math:hover   { border-color: var(--math); }
+  .subject-card.english:hover{ border-color: var(--english); }
+  .subject-card.science:hover{ border-color: var(--science); }
+  .subject-card.arabic:hover { border-color: var(--arabic); }
+  .subject-card .icon { font-size: 52px; margin-bottom: 12px; display: block; }
+  .subject-card .label { font-family: 'Fredoka One', cursive; font-size: 22px; }
+  .subject-card.math .label   { color: var(--math); }
+  .subject-card.english .label{ color: var(--english); }
+  .subject-card.science .label{ color: var(--science); }
+  .subject-card.arabic .label { color: var(--arabic); }
+  .subject-card .desc { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+  /* ── LEVEL SELECT ── */
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: none; border: 2px solid #d0d5e8; border-radius: 50px;
+    padding: 8px 18px; font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 700;
+    color: var(--muted); cursor: pointer; margin-bottom: 24px;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .screen-title { font-family: 'Fredoka One', cursive; font-size: 26px; margin-bottom: 6px; }
+  .screen-sub   { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+
+  .level-list { display: flex; flex-direction: column; gap: 12px; }
+  .level-item {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 18px 22px;
+    display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    border: 2px solid transparent;
+    transition: transform 0.15s, border-color 0.15s;
+  }
+  .level-item:hover { transform: translateX(4px); }
+  .level-item .linfo { display: flex; align-items: center; gap: 14px; }
+  .level-badge {
+    width: 42px; height: 42px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Fredoka One', cursive; font-size: 18px; color: white; flex-shrink: 0;
+  }
+  .level-item .ltitle { font-weight: 800; font-size: 15px; }
+  .level-item .lcount { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .level-item .larrow { font-size: 22px; color: #c0c8e0; }
+  .level-item.locked { opacity: 0.45; cursor: not-allowed; }
+  .level-item.done .larrow::after { content: '✓'; font-size: 18px; color: #43A047; }
+  .level-item.done .larrow { display: none; }
+
+  /* ── QUIZ SCREEN ── */
+  .quiz-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .quiz-level-label { font-family: 'Fredoka One', cursive; font-size: 20px; }
+  .score-badge {
+    background: #1a1a2e; color: #FFD54F;
+    border-radius: 50px; padding: 6px 16px;
+    font-weight: 800; font-size: 14px;
+  }
+  .progress-bar-wrap { width: 100%; height: 8px; background: #e0e4f0; border-radius: 999px; margin-bottom: 24px; }
+  .progress-bar { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+
+  .question-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 28px 26px 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .q-num { font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .q-text { font-size: 18px; font-weight: 700; line-height: 1.5; color: var(--text); }
+  .q-text.arabic-text { font-size: 20px; direction: rtl; text-align: right; }
+
+  .options-grid { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+  .option-btn {
+    width: 100%; text-align: left; padding: 14px 18px;
+    background: var(--card); border: 2px solid #e0e4f0;
+    border-radius: 12px; font-family: 'Nunito', sans-serif;
+    font-size: 15px; font-weight: 600; color: var(--text);
+    cursor: pointer; transition: all 0.15s; display: flex; align-items: center; gap: 12px;
+  }
+  .option-btn.arabic-text { direction: rtl; text-align: right; flex-direction: row-reverse; }
+  .option-btn .opt-letter {
+    width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800; background: #f0f4ff; color: var(--muted);
+    transition: all 0.15s;
+  }
+  .option-btn:hover:not(:disabled) { border-color: var(--accent); background: #f5f8ff; }
+  .option-btn:hover:not(:disabled) .opt-letter { background: var(--accent); color: white; }
+  .option-btn.correct { border-color: #43A047; background: #e8f5e9; color: #2e7d32; }
+  .option-btn.correct .opt-letter { background: #43A047; color: white; }
+  .option-btn.wrong   { border-color: #E53935; background: #ffebee; color: #c62828; }
+  .option-btn.wrong .opt-letter { background: #E53935; color: white; }
+  .option-btn:disabled { cursor: not-allowed; }
+
+  .feedback-bar {
+    border-radius: 12px; padding: 14px 18px;
+    font-weight: 700; font-size: 15px; text-align: center;
+    display: none; margin-bottom: 16px; animation: fadeIn 0.2s;
+  }
+  .feedback-bar.correct { background: #e8f5e9; color: #2e7d32; display: block; }
+  .feedback-bar.wrong   { background: #ffebee; color: #c62828; display: block; }
+
+  .next-btn {
+    width: 100%; padding: 16px;
+    background: var(--accent); color: white;
+    border: none; border-radius: 12px;
+    font-family: 'Nunito', sans-serif; font-size: 17px; font-weight: 800;
+    cursor: pointer; transition: opacity 0.15s, transform 0.1s;
+    display: none;
+  }
+  .next-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+  .next-btn.visible { display: block; }
+
+  /* ── RESULTS ── */
+  .results-card {
+    background: var(--card); border-radius: var(--radius);
+    padding: 36px 28px; text-align: center; box-shadow: var(--shadow);
+  }
+  .results-emoji { font-size: 64px; margin-bottom: 16px; display: block; }
+  .results-title { font-family: 'Fredoka One', cursive; font-size: 30px; margin-bottom: 8px; }
+  .results-score { font-size: 56px; font-weight: 800; line-height: 1; margin: 16px 0 8px; }
+  .results-sub { color: var(--muted); font-size: 15px; margin-bottom: 28px; }
+  .results-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .btn-primary {
+    padding: 14px 28px; background: var(--accent); color: white;
+    border: none; border-radius: 50px; font-family: 'Nunito', sans-serif;
+    font-size: 15px; font-weight: 800; cursor: pointer; transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-secondary {
+    padding: 14px 28px; background: none; color: var(--muted);
+    border: 2px solid #d0d5e8; border-radius: 50px; font-family: 'Nunito', sans-serif;
+    font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.15s;
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  .stars { display: flex; justify-content: center; gap: 8px; margin: 10px 0 20px; font-size: 36px; }
+
+  /* ── WELCOME TEXT ── */
+  .welcome-box { text-align: center; padding: 8px 0 28px; }
+  .welcome-box h2 { font-family: 'Fredoka One', cursive; font-size: 28px; margin-bottom: 8px; }
+  .welcome-box p  { color: var(--muted); font-size: 15px; }
+
+  @media (max-width: 480px) {
+    .subject-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .subject-card { padding: 22px 12px 18px; }
+    .subject-card .icon { font-size: 38px; }
+    .subject-card .label { font-size: 18px; }
+    header h1 { font-size: 24px; }
+    .q-text { font-size: 16px; }
+    .option-btn { font-size: 14px; padding: 12px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="school">Al-Faisaliya Private Schools – Jeddah | International Track</div>
+  <h1>🎓 Grade 2 Revision Game</h1>
+  <div class="sub">Term 2 Final Exam Preparation</div>
+</header>
+
+<!-- SCREEN 1: Subject Select -->
+<div class="screen active" id="screen-home">
+  <div style="max-width:760px;margin:0 auto;padding:32px 20px;">
+    <div class="welcome-box">
+      <h2>Choose a Subject!</h2>
+      <p>Pick a subject below to start your revision. Answer all the questions to earn ⭐ stars!</p>
+    </div>
+    <div class="subject-grid">
+      <div class="subject-card math" onclick="openSubject('math')">
+        <span class="icon">🔢</span>
+        <div class="label">Math</div>
+        <div class="desc">Addition, Subtraction & More</div>
+      </div>
+      <div class="subject-card english" onclick="openSubject('english')">
+        <span class="icon">📖</span>
+        <div class="label">English</div>
+        <div class="desc">Reading, Grammar & Spelling</div>
+      </div>
+      <div class="subject-card science" onclick="openSubject('science')">
+        <span class="icon">🌿</span>
+        <div class="label">Science</div>
+        <div class="desc">Plants, Habitats & Living Things</div>
+      </div>
+      <div class="subject-card arabic" onclick="openSubject('arabic')">
+        <span class="icon">✍️</span>
+        <div class="label">Arabic</div>
+        <div class="desc">اللغة العربية</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 2: Level Select -->
+<div class="screen" id="screen-levels" style="max-width:760px;margin:0 auto;">
+  <button class="back-btn" onclick="goHome()">← Back</button>
+  <div class="screen-title" id="level-screen-title">Math Levels</div>
+  <div class="screen-sub" id="level-screen-sub">Complete levels to unlock the next one!</div>
+  <div class="level-list" id="level-list"></div>
+</div>
+
+<!-- SCREEN 3: Quiz -->
+<div class="screen" id="screen-quiz" style="max-width:760px;margin:0 auto;">
+  <button class="back-btn" onclick="goToLevels()">← Back to Levels</button>
+  <div class="quiz-header">
+    <div class="quiz-level-label" id="quiz-level-label">Level 1</div>
+    <div class="score-badge">⭐ <span id="quiz-score">0</span></div>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar" id="quiz-progress" style="width:0%"></div>
+  </div>
+  <div class="question-card">
+    <div class="q-num" id="q-num">Question 1 of 10</div>
+    <div class="q-text" id="q-text">Question goes here</div>
+  </div>
+  <div class="options-grid" id="options-grid"></div>
+  <div class="feedback-bar" id="feedback-bar"></div>
+  <button class="next-btn" id="next-btn" onclick="nextQuestion()">Next Question →</button>
+</div>
+
+<!-- SCREEN 4: Results -->
+<div class="screen" id="screen-results" style="max-width:760px;margin:0 auto;">
+  <div class="results-card">
+    <span class="results-emoji" id="results-emoji">🎉</span>
+    <div class="results-title" id="results-title">Amazing Work!</div>
+    <div class="stars" id="results-stars">⭐⭐⭐</div>
+    <div class="results-score"><span id="results-score">8</span><span style="font-size:24px;color:#999">/10</span></div>
+    <div class="results-sub" id="results-sub">You answered 8 out of 10 correctly!</div>
+    <div class="results-actions">
+      <button class="btn-primary" onclick="retryLevel()">🔄 Try Again</button>
+      <button class="btn-secondary" onclick="goToLevels()">📋 All Levels</button>
+      <button class="btn-secondary" onclick="goHome()">🏠 Home</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// QUESTION DATA
+// ═══════════════════════════════════════════════════════
+const SUBJECTS = {
+
+  math: {
+    label: 'Math',
+    color: '#F9A825',
+    icon: '🔢',
+    levels: [
+      {
+        title: 'Adding 10 and 100',
+        questions: [
+          { q: '563 + 10 = ?', opts: ['A) 573', 'B) 673', 'C) 663', 'D) 553'], ans: 0 },
+          { q: '330 + 100 = ?', opts: ['A) 340', 'B) 430', 'C) 530', 'D) 440'], ans: 1 },
+          { q: '616 + 100 = ?', opts: ['A) 676', 'B) 726', 'C) 716', 'D) 706'], ans: 2 },
+          { q: '499 + 10 = ?', opts: ['A) 509', 'B) 510', 'C) 599', 'D) 489'], ans: 0 },
+          { q: '824 + 100 = ?', opts: ['A) 834', 'B) 924', 'C) 825', 'D) 914'], ans: 1 },
+          { q: '385 + 10 = ?', opts: ['A) 395', 'B) 385', 'C) 485', 'D) 375'], ans: 0 },
+          { q: '690 + 100 = ?', opts: ['A) 700', 'B) 790', 'C) 780', 'D) 600'], ans: 1 },
+          { q: '382 + 10 = ?', opts: ['A) 392', 'B) 393', 'C) 482', 'D) 372'], ans: 0 },
+          { q: '245 + 10 = ?', opts: ['A) 255', 'B) 345', 'C) 250', 'D) 235'], ans: 0 },
+          { q: '512 + 100 = ?', opts: ['A) 522', 'B) 502', 'C) 612', 'D) 513'], ans: 2 },
+        ]
+      },
+      {
+        title: 'Adding 2-Digit Numbers',
+        questions: [
+          { q: '145 + 334 = ?', opts: ['A) 569', 'B) 974', 'C) 479', 'D) 469'], ans: 2 },
+          { q: '221 + 65 = ?', opts: ['A) 286', 'B) 886', 'C) 876', 'D) 186'], ans: 0 },
+          { q: '257 + 118 = ?', opts: ['A) 365', 'B) 375', 'C) 363', 'D) 385'], ans: 1 },
+          { q: '114 + 279 = ?', opts: ['A) 384', 'B) 283', 'C) 393', 'D) 373'], ans: 2 },
+          { q: '483 + 321 = ?', opts: ['A) 804', 'B) 714', 'C) 162', 'D) 794'], ans: 0 },
+          { q: '243 + 146 = ?', opts: ['A) 489', 'B) 399', 'C) 389', 'D) 379'], ans: 2 },
+          { q: '633 + 145 = ?', opts: ['A) 789', 'B) 778', 'C) 768', 'D) 788'], ans: 1 },
+          { q: '597 + 290 = ?', opts: ['A) 877', 'B) 887', 'C) 797', 'D) 867'], ans: 1 },
+          { q: '425 + 100 = ?', opts: ['A) 435', 'B) 520', 'C) 525', 'D) 515'], ans: 2 },
+          { q: '612 + 10 = ?', opts: ['A) 622', 'B) 712', 'C) 602', 'D) 632'], ans: 0 },
+        ]
+      },
+      {
+        title: 'Subtracting 10 and 100',
+        questions: [
+          { q: '206 − 10 = ?', opts: ['A) 215', 'B) 196', 'C) 216', 'D) 206'], ans: 1 },
+          { q: '153 − 100 = ?', opts: ['A) 253', 'B) 142', 'C) 53', 'D) 153'], ans: 2 },
+          { q: '385 − 100 = ?', opts: ['A) 285', 'B) 274', 'C) 485', 'D) 275'], ans: 0 },
+          { q: '619 − 10 = ?', opts: ['A) 618', 'B) 609', 'C) 629', 'D) 610'], ans: 1 },
+          { q: '902 − 100 = ?', opts: ['A) 912', 'B) 901', 'C) 802', 'D) 900'], ans: 2 },
+          { q: '754 − 10 = ?', opts: ['A) 744', 'B) 654', 'C) 764', 'D) 734'], ans: 0 },
+          { q: '551 − 10 = ?', opts: ['A) 561', 'B) 451', 'C) 541', 'D) 531'], ans: 2 },
+          { q: '925 − 100 = ?', opts: ['A) 935', 'B) 825', 'C) 815', 'D) 845'], ans: 1 },
+          { q: '654 − 100 = ?', opts: ['A) 554', 'B) 664', 'C) 544', 'D) 650'], ans: 0 },
+          { q: '412 − 10 = ?', opts: ['A) 412', 'B) 402', 'C) 422', 'D) 312'], ans: 1 },
+        ]
+      },
+      {
+        title: 'Subtracting Large Numbers',
+        questions: [
+          { q: '275 − 142 = ?', opts: ['A) 133', 'B) 152', 'C) 162', 'D) 123'], ans: 0 },
+          { q: '385 − 164 = ?', opts: ['A) 132', 'B) 221', 'C) 421', 'D) 211'], ans: 1 },
+          { q: '567 − 323 = ?', opts: ['A) 252', 'B) 235', 'C) 244', 'D) 240'], ans: 2 },
+          { q: '492 − 275 = ?', opts: ['A) 217', 'B) 223', 'C) 227', 'D) 207'], ans: 0 },
+          { q: '844 − 518 = ?', opts: ['A) 345', 'B) 326', 'C) 334', 'D) 336'], ans: 1 },
+          { q: '279 − 157 = ?', opts: ['A) 132', 'B) 122', 'C) 112', 'D) 142'], ans: 1 },
+          { q: '652 − 234 = ?', opts: ['A) 408', 'B) 422', 'C) 418', 'D) 412'], ans: 2 },
+          { q: '356 − 124 = ?', opts: ['A) 242', 'B) 222', 'C) 232', 'D) 212'], ans: 2 },
+          { q: '584 − 453 = ?', opts: ['A) 141', 'B) 121', 'C) 131', 'D) 111'], ans: 2 },
+          { q: '386 − 105 = ?', opts: ['A) 291', 'B) 271', 'C) 281', 'D) 261'], ans: 2 },
+        ]
+      }
+    ]
+  },
+
+  english: {
+    label: 'English',
+    color: '#1E88E5',
+    icon: '📖',
+    levels: [
+      {
+        title: 'Story: A Difficult Decision',
+        questions: [
+          { q: 'Who are the characters in the story?', opts: ['A) William and Paul', 'B) William and Patrick', 'C) Wyatt and Patrick', 'D) Paul and Wyatt'], ans: 0 },
+          { q: 'The friends were at the __________.', opts: ['A) Park', 'B) Beach', 'C) Pool', 'D) Movies'], ans: 0 },
+          { q: 'Where did the boys race to?', opts: ['A) The swings', 'B) The monkey bars', 'C) The top of the tower', 'D) The slide'], ans: 2 },
+          { q: 'Who found the GameMaster?', opts: ["A) Wyatt's mother", 'B) Paul', 'C) The crying boy', 'D) Wyatt'], ans: 3 },
+          { q: 'At first, what did Wyatt want to do with the game?', opts: ['A) Keep it', 'B) Borrow it', 'C) Sell it', 'D) Return it'], ans: 0 },
+          { q: 'Wyatt won the race. True or False?', opts: ['A) True', 'B) False', 'C) Not mentioned', 'D) Wyatt lost'], ans: 0 },
+          { q: 'Paul found the newest game master. True or False?', opts: ['A) True', 'B) False', 'C) Maybe', 'D) Paul kept it'], ans: 1 },
+          { q: 'They returned the game master to its owner. True or False?', opts: ['A) True', 'B) False', 'C) Not sure', 'D) They sold it'], ans: 0 },
+          { q: 'Finally, they found the owner of the game master. True or False?', opts: ['A) True', 'B) False', 'C) It was lost', 'D) They kept it'], ans: 0 },
+          { q: 'Which vocabulary word means "a duty"?', opts: ['A) Issues', 'B) Volunteered', 'C) Responsibility', 'D) Champion'], ans: 2 },
+        ]
+      },
+      {
+        title: 'Vocabulary Words',
+        questions: [
+          { q: 'Which vocabulary word means "statements by people that they say will happen"?', opts: ['A) Rights', 'B) Promises', 'C) Votes', 'D) Issues'], ans: 1 },
+          { q: 'Which vocabulary word means "winner"?', opts: ['A) Votes', 'B) Determined', 'C) Volunteered', 'D) Champion'], ans: 3 },
+          { q: 'Which vocabulary word means "offered to do something"?', opts: ['A) Champion', 'B) Volunteered', 'C) Votes', 'D) Responsibility'], ans: 1 },
+          { q: 'Which vocabulary word means "choices made in an election"?', opts: ['A) Issues', 'B) Votes', 'C) Champion', 'D) Rights'], ans: 1 },
+          { q: 'Which vocabulary word means "a duty"?', opts: ['A) Issues', 'B) Volunteered', 'C) Responsibility', 'D) Champion'], ans: 2 },
+          { q: 'Wyatt wanted to keep the game master with him. True or False?', opts: ['A) True', 'B) False', 'C) He was not sure', 'D) He gave it away'], ans: 0 },
+          { q: 'The story is mainly about making a __________ decision.', opts: ['A) Easy', 'B) Fast', 'C) Difficult', 'D) Happy'], ans: 2 },
+          { q: 'Which word means: having a strong desire to do or achieve something?', opts: ['A) Champion', 'B) Determined', 'C) Promises', 'D) Rights'], ans: 1 },
+          { q: 'The GameMaster in the story is a __________.', opts: ['A) Book', 'B) Video game', 'C) Ball', 'D) Phone'], ans: 1 },
+          { q: 'At the end of the story, the boys did the right thing by __________', opts: ['A) Keeping the game', 'B) Selling the game', 'C) Returning the game', 'D) Breaking the game'], ans: 2 },
+        ]
+      },
+      {
+        title: 'Grammar – Helping Verbs',
+        questions: [
+          { q: 'The fire _____ burning in the forest.', opts: ['A) are', 'B) has', 'C) is', 'D) am'], ans: 2 },
+          { q: 'Firefighters _____ working to put it out.', opts: ['A) has', 'B) are', 'C) is', 'D) am'], ans: 1 },
+          { q: 'Animals _____ hiding in the forest.', opts: ['A) are', 'B) am', 'C) is', 'D) has'], ans: 0 },
+          { q: 'A firefighter _____ talked to our class last year.', opts: ['A) are', 'B) had', 'C) is', 'D) am'], ans: 1 },
+          { q: 'She _____ helped fight many fires.', opts: ['A) were', 'B) are', 'C) have', 'D) has'], ans: 3 },
+          { q: 'We _____ listening to her.', opts: ['A) had', 'B) has', 'C) were', 'D) is'], ans: 2 },
+          { q: 'I _____ going to the park.', opts: ['A) are', 'B) am', 'C) is', 'D) were'], ans: 1 },
+          { q: 'They _____ playing soccer now.', opts: ['A) is', 'B) am', 'C) was', 'D) are'], ans: 3 },
+          { q: 'He _____ finished his homework.', opts: ['A) have', 'B) has', 'C) are', 'D) were'], ans: 1 },
+          { q: 'We _____ visited the museum last week.', opts: ['A) has', 'B) is', 'C) have', 'D) am'], ans: 2 },
+        ]
+      },
+      {
+        title: 'Grammar – Pronouns & Phonics',
+        questions: [
+          { q: 'Erin is reading to Mrs. Jackson. Which pronoun replaces "Erin"?', opts: ['A) They', 'B) She', 'C) I', 'D) We'], ans: 1 },
+          { q: 'Mrs. Jackson likes children. Which pronoun replaces "Mrs. Jackson"?', opts: ['A) She', 'B) He', 'C) It', 'D) We'], ans: 0 },
+          { q: 'My mother and I live near Erin. Which pronoun replaces "My mother and I"?', opts: ['A) It', 'B) She', 'C) I', 'D) We'], ans: 3 },
+          { q: 'Tom and John helped Mrs. Jackson. Which pronoun replaces "Tom and John"?', opts: ['A) They', 'B) She', 'C) It', 'D) We'], ans: 0 },
+          { q: 'The leaves fell from a big tree. Which pronoun replaces "The leaves"?', opts: ['A) They', 'B) It', 'C) I', 'D) We'], ans: 0 },
+          { q: 'Tom raked the leaves. Which pronoun replaces "Tom"?', opts: ['A) They', 'B) He', 'C) It', 'D) We'], ans: 1 },
+          { q: 'Which word has a silent letter? (kn = silent k)', opts: ['A) knight', 'B) night', 'C) light', 'D) right'], ans: 0 },
+          { q: 'Which word has a silent letter? (gn = silent g)', opts: ['A) gone', 'B) sign', 'C) song', 'D) sing'], ans: 1 },
+          { q: 'Which word has a silent letter? (mb = silent b)', opts: ['A) bomb', 'B) climb', 'C) comb', 'D) All of these'], ans: 3 },
+          { q: 'Which word contains the diphthong "oi"?', opts: ['A) boat', 'B) boil', 'C) bowl', 'D) bone'], ans: 1 },
+        ]
+      }
+    ]
+  },
+
+  science: {
+    label: 'Science',
+    color: '#43A047',
+    icon: '🌿',
+    levels: [
+      {
+        title: 'What Plants Need',
+        questions: [
+          { q: 'Which of these do all plants need to make their own food?', opts: ['A) Milk', 'B) Sunlight', 'C) Soda', 'D) Soil only'], ans: 1 },
+          { q: 'Plants use their _______ to soak up water from the soil.', opts: ['A) Flowers', 'B) Leaves', 'C) Roots', 'D) Seeds'], ans: 2 },
+          { q: 'Which part of the plant catches sunlight?', opts: ['A) The roots', 'B) The stem', 'C) The leaves', 'D) The fruit'], ans: 2 },
+          { q: 'What would happen to a plant if it had no water?', opts: ['A) It would grow faster', 'B) It would turn blue', 'C) It would wilt and die', 'D) It would turn into a tree'], ans: 2 },
+          { q: 'What do plants release into the air that humans need to breathe?', opts: ['A) Water', 'B) Carbon Dioxide', 'C) Oxygen', 'D) Dust'], ans: 2 },
+          { q: 'Plants can grow in total darkness if they have plenty of water.', opts: ['A) True', 'B) False', 'C) Sometimes', 'D) Only small plants'], ans: 1 },
+          { q: 'The stem of a plant carries water to the leaves.', opts: ['A) False', 'B) True', 'C) Only in big trees', 'D) Only in flowers'], ans: 1 },
+          { q: 'Most plants start their life cycle as a __________.', opts: ['A) Leaf', 'B) Flower', 'C) Seed', 'D) Root'], ans: 2 },
+          { q: 'Insects like bees help plants by moving __________.', opts: ['A) Water', 'B) Sunlight', 'C) Pollen', 'D) Soil'], ans: 2 },
+          { q: 'Plants need space to grow so their _____ and _____ can spread out.', opts: ['A) Flowers and seeds', 'B) Roots and leaves', 'C) Stems and fruit', 'D) Petals and bark'], ans: 1 },
+        ]
+      },
+      {
+        title: 'Habitats',
+        questions: [
+          { q: 'What is a habitat?', opts: ['A) A type of plant food', 'B) The place where a plant or animal lives', 'C) A tool for gardening', 'D) A kind of weather'], ans: 1 },
+          { q: 'Which habitat is very dry and gets very little rain?', opts: ['A) Rainforest', 'B) Ocean', 'C) Desert', 'D) Wetland'], ans: 2 },
+          { q: 'A cactus is best suited for which habitat?', opts: ['A) The Arctic', 'B) A Desert', 'C) The Ocean', 'D) A dark cave'], ans: 1 },
+          { q: 'In which habitat would you find a water lily?', opts: ['A) Desert', 'B) Pond or Lake', 'C) Snowy Mountain', 'D) Forest floor'], ans: 1 },
+          { q: 'Which of these is a forest habitat?', opts: ['A) A place with many trees and shade', 'B) A place made entirely of salt water', 'C) A place with only sand and rocks', 'D) A place covered in ice all year'], ans: 0 },
+          { q: 'An ocean is a freshwater habitat.', opts: ['A) True', 'B) False', 'C) Sometimes', 'D) Only in summer'], ans: 1 },
+          { q: 'A polar bear\'s habitat is the hot desert.', opts: ['A) True', 'B) False', 'C) Maybe', 'D) Only in winter'], ans: 1 },
+          { q: 'Rainforests are habitats that stay very _____ and _____.', opts: ['A) Cold and dry', 'B) Hot and dry', 'C) Wet and warm', 'D) Wet and cold'], ans: 2 },
+          { q: 'Animals and plants in a habitat depend on each other.', opts: ['A) False', 'B) True', 'C) Only plants need animals', 'D) Only animals need plants'], ans: 1 },
+          { q: 'All plants need soil to grow; they cannot grow in water.', opts: ['A) True', 'B) False', 'C) Only big plants need soil', 'D) Only trees need soil'], ans: 1 },
+        ]
+      },
+      {
+        title: 'Fill in the Blanks – Plants & Habitats',
+        questions: [
+          { q: 'Plants need __________ from the sun to make energy.', opts: ['A) Water', 'B) Sunlight', 'C) Nutrients', 'D) Air'], ans: 1 },
+          { q: 'A __________ provides food, water, and a home for living things.', opts: ['A) Stem', 'B) Leaf', 'C) Habitat', 'D) Root'], ans: 2 },
+          { q: 'The __________ holds the plant up and moves water to other parts.', opts: ['A) Leaf', 'B) Root', 'C) Flower', 'D) Stem'], ans: 3 },
+          { q: 'Plants take in __________ through tiny holes in their leaves.', opts: ['A) Water', 'B) Sunlight', 'C) Air', 'D) Nutrients'], ans: 2 },
+          { q: 'Soil provides __________, which are like vitamins for the plant.', opts: ['A) Sunlight', 'B) Nutrients', 'C) Water', 'D) Air'], ans: 1 },
+          { q: 'Plants that live in the __________ must survive very cold weather.', opts: ['A) Desert', 'B) Ocean', 'C) Arctic', 'D) Rainforest'], ans: 2 },
+          { q: 'A plant\'s __________ are often flat to catch as much light as possible.', opts: ['A) Roots', 'B) Stems', 'C) Flowers', 'D) Leaves'], ans: 3 },
+          { q: 'Without __________, a plant cannot stay hydrated or move nutrients.', opts: ['A) Sunlight', 'B) Air', 'C) Water', 'D) Soil'], ans: 2 },
+          { q: 'Animals often find __________ inside plants, like a bird in a tree.', opts: ['A) Food', 'B) Water', 'C) Shelter', 'D) Sunlight'], ans: 2 },
+          { q: 'Living things are __________, which means they have special features to help them survive in their habitat.', opts: ['A) Grown', 'B) Living', 'C) Adapted', 'D) Planted'], ans: 2 },
+        ]
+      }
+    ]
+  },
+
+  arabic: {
+    label: 'Arabic',
+    color: '#E53935',
+    icon: '✍️',
+    levels: [
+      {
+        title: 'القراءة والمفردات',
+        arabic: true,
+        questions: [
+          { q: 'أَرَادَ أَبُو أَحْمَدَ أَنْ يُهَاتِفَ أَبَاهُ فِي ............', opts: ['أ) القَرْيَةِ', 'ب) الشَّارِع', 'ج) العَمَل', 'د) البَيْت'], ans: 0 },
+          { q: 'قَالَ الْمُعَلِّمُ: كُلُّ الْمِهَنِ .............. يَا أَبْنَائِي', opts: ['أ) سَهْلَةٌ', 'ب) ضَارَةٌ', 'ج) نَافِعَةٌ', 'د) صَعْبَةٌ'], ans: 2 },
+          { q: 'تَرْغَبُ نُورَةُ أَنْ تُصْبِحَ .............. فِي الْمُسْتَقْبَلِ', opts: ['أ) طَبِيبَةً', 'ب) مُعَلِّمَةً', 'ج) رَسَّامَةً', 'د) مُهَنْدِسَةً'], ans: 0 },
+          { q: 'مُفْرَدُ كَلِمَةِ "الْمَجَلَّاتِ" هِيَ ............', opts: ['أ) المَجَال', 'ب) المَجَلَّةُ', 'ج) المَجْرَى', 'د) المَجَامِع'], ans: 1 },
+          { q: 'مُرَادِفُ كَلِمَةِ "نَجْدَتِهِ" هِيَ ............', opts: ['أ) تَكَاسُلِهِ', 'ب) مُسَاعَدَتِهِ', 'ج) خُذْلانِهِ', 'د) إِهَانَتِهِ'], ans: 1 },
+          { q: '........... الْمُهَنْدِسُونَ يُسْهِمُونَ فِي بِنَاءِ وَطَنِنَا الْغَالِي', opts: ['أ) هَذَا', 'ب) هَذَان', 'ج) هَؤُلاءِ', 'د) هَذِهِ'], ans: 2 },
+          { q: 'كَيْفَ ذَهَبَ مُحَمَّدٌ إِلَى الْمَدْرَسَةِ ........', opts: ['أ) .', 'ب) ؟', 'ج) !', 'د) ،'], ans: 1 },
+          { q: 'رَدَّ الأَبُ ......... أَحْسَنْتَ يَا أَحْمَدُ', opts: ['أ) ،', 'ب) .', 'ج) :', 'د) !'], ans: 2 },
+          { q: 'كَلِمَةُ "أَبُوكَ" مِنَ الأَسْمَاءِ ............', opts: ['أ) الأَرْبَعَة', 'ب) الخَمْسَة', 'ج) السِّتَّة', 'د) السَّبْعَة'], ans: 1 },
+          { q: '"لَيْتَنِي أَسْرَعُ مِنْكِ" كَلِمَةُ "لَيْتَ" تُسْتَخْدَمُ لِـ ............', opts: ['أ) الجَرّ', 'ب) العَطْف', 'ج) التَّمَنِّي', 'د) النَّفْي'], ans: 2 },
+        ]
+      },
+      {
+        title: 'الوصل والقطع والأسلوب',
+        arabic: true,
+        questions: [
+          { q: '(هَذَا – هَذِه – هَذَان – هَاتَان – هَؤلاء) تُسَمَّى ............', opts: ['أ) أَسْمَاءُ وَصْلٍ', 'ب) أَسْمَاءُ إِشَارَة', 'ج) أَسْمَاءُ اسْتِفْهَام', 'د) أَسْمَاءُ مَوْصُول'], ans: 1 },
+          { q: 'كَلِمَةُ "اِحْمِلْ" تَبْدَأُ بِهَمْزَةِ ............', opts: ['أ) وَصْلٍ', 'ب) قَطْعٍ', 'ج) مَدٍّ', 'د) اسْتِفْهَام'], ans: 0 },
+          { q: 'جُمْلَةُ "جَزَاكَ اللهُ خَيْرًا" تَدُلُّ عَلَى أُسْلُوبِ ............', opts: ['أ) الاسْتِفْهَام', 'ب) التَّمَنِّي', 'ج) الدُّعَاء', 'د) الأَمْر'], ans: 2 },
+          { q: 'كَلِمَةُ "الفَلَّاح" تَحْتَوِي حَرْفَ ............', opts: ['أ) مَدٍّ', 'ب) عِلَّة', 'ج) دُعَاء', 'د) مُشَدَّد'], ans: 3 },
+          { q: 'لَا تَقُلْ: لَمْ أُجْزَ خَيْرًا إِنَّ عِنْدَ ............... أَجْرًا', opts: ['أ) اللهُ', 'ب) اللهِ', 'ج) اللهَ', 'د) إِلَهٍ'], ans: 1 },
+          { q: 'كَلِمَةُ "قَمَرِيَّةٌ" مَخْتُومَةٌ بِتَاءٍ ............', opts: ['أ) مَفْتُوحَة', 'ب) مَرْبُوطَة', 'ج) مَكْسُورَة', 'د) سَاكِنَة'], ans: 1 },
+          { q: 'كَلِمَةُ "الأَعْمَالُ" تَحْتَوِي "لَا" مِنْ نَوْعِ ............', opts: ['أ) الشَّمْسِيَّة', 'ب) القَمَرِيَّة', 'ج) الوَصْل', 'د) القَطْع'], ans: 1 },
+          { q: 'كَلِمَةُ "جَمِيلُ" تَحْتَوِي مَدًّا بِحَرْفِ ............', opts: ['أ) الأَلِف', 'ب) الوَاو', 'ج) اليَاء', 'د) الهَاء'], ans: 2 },
+          { q: 'جَمْعُ كَلِمَةِ "خَبَرٌ" هِيَ ............', opts: ['أ) أَخَابِر', 'ب) خُبَرَاء', 'ج) أَخْبَار', 'د) خِبَار'], ans: 2 },
+          { q: 'كَلِمَةُ "الْمَعْلُومَاتُ" مَخْتُومَةٌ بِتَاءٍ ............', opts: ['أ) مَرْبُوطَة', 'ب) سَاكِنَة', 'ج) مَكْسُورَة', 'D) مَفْتُوحَة'], ans: 3 },
+        ]
+      },
+      {
+        title: 'صواب أم خطأ – اللغة العربية',
+        arabic: true,
+        questions: [
+          { q: 'جُمْلَةُ "لَيْتَنِي عَالِمٌ فَضَاءً" أُسْلُوبُهَا التَّمَنِّي؟', opts: ['أ) صَواب ✓', 'ب) خَطَأ ✗', 'ج) غَيْر مُحَدَّد', 'د) أُسْلُوبُ دُعَاء'], ans: 0 },
+          { q: 'كَلِمَةُ "أَبْهَا" تَبْدَأُ بِهَمْزَةِ قَطْعٍ؟', opts: ['أ) صَواب ✓', 'ب) خَطَأ ✗', 'ج) تَبْدَأُ بِوَصْل', 'د) لَا هَمْزَة'], ans: 0 },
+          { q: 'فِي جُمْلَةِ "أَبُوكَ يُشَاهِدُ الْمُبَارَاةَ" كَلِمَةُ "أَبُو" اسْمٌ مِنَ الأَسْمَاءِ الخَمْسَةِ؟', opts: ['أ) صَواب ✓', 'ب) خَطَأ ✗', 'ج) لَيْسَ اسْمًا', 'د) لَيْسَ مِنَ الخَمْسَة'], ans: 0 },
+          { q: 'جُمْلَةُ "تَحَدَّثَ التَّلاَمِيذُ إِلاَّ حَازِمًا" أُسْلُوبُ دُعَاء؟', opts: ['أ) صَواب ✓', 'ب) خَطَأ ✗', 'ج) أُسْلُوبُ اسْتِثْنَاء', 'د) أُسْلُوبُ أَمْر'], ans: 1 },
+          { q: '(هَذَا – هَذِه – هَذَان – هَاتَان – هَؤلاء) تُسَمَّى حُرُوفَ عَطْفٍ؟', opts: ['أ) صَواب ✓', 'ب) خَطَأ ✗', 'ج) بَعْضُهَا صَحِيح', 'د) أَسْمَاءُ اسْتِفْهَام'], ans: 1 },
+          { q: 'كَلِمَةُ "الأَمِهنةُ" نَوْعُهَا اسْمٌ؟', opts: ['أ) صَواب ✓', 'ب) خَطَأ ✗', 'ج) فِعْل', 'د) حَرْف'], ans: 0 },
+          { q: 'التَّحْلِيلُ الصَّوْتِي لِكَلِمَةِ "الفَلَّاح" هُوَ: أَلْ / فَـلْـ / لَا / حُ', opts: ['أ) صَواب ✓', 'ب) خَطَأ ✗', 'ج) غَيْر صَحِيح تَمَامًا', 'د) التَّقْسِيم مُخْتَلِف'], ans: 0 },
+          { q: 'كَلِمَةُ "أَخْبَارٌ" تَبْدَأُ بِهَمْزَةِ وَصْلٍ؟', opts: ['أ) صَواب ✓', 'ب) خَطَأ ✗', 'ج) لَا هَمْزَة', 'د) هَمْزَة مَدّ'], ans: 1 },
+          { q: 'كَلِمَةُ "جَمِيلاً" تَحْتَوِي تَنْوِينَ فَتْحٍ؟', opts: ['أ) صَواب ✓', 'ب) خَطَأ ✗', 'ج) تَنْوِينُ ضَمّ', 'د) تَنْوِينُ كَسْر'], ans: 0 },
+          { q: 'كَلِمَةُ "جِدِّي" تَحْتَوِي حَرْفًا مُضَعَّفًا؟', opts: ['أ) صَواب ✓', 'ب) خَطَأ ✗', 'ج) لَا تَضْعِيف', 'د) حَرْفُ مَدّ'], ans: 0 },
+        ]
+      }
+    ]
+  }
+};
+
+// ═══════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════
+let currentSubject = null;
+let currentLevel   = 0;
+let currentQ       = 0;
+let score          = 0;
+let answered       = false;
+const progress = {}; // subject -> array of completed level indices
+
+// ═══════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goHome() { showScreen('screen-home'); }
+
+function openSubject(subj) {
+  currentSubject = subj;
+  const data = SUBJECTS[subj];
+  document.documentElement.style.setProperty('--accent', data.color);
+  document.getElementById('level-screen-title').textContent = data.icon + ' ' + data.label + ' Levels';
+  document.getElementById('level-screen-sub').textContent = 'Complete each level to unlock the next one!';
+  renderLevels();
+  showScreen('screen-levels');
+}
+
+function goToLevels() {
+  renderLevels();
+  showScreen('screen-levels');
+}
+
+function renderLevels() {
+  const data  = SUBJECTS[currentSubject];
+  const done  = progress[currentSubject] || [];
+  const list  = document.getElementById('level-list');
+  list.innerHTML = '';
+
+  data.levels.forEach((lv, i) => {
+    const locked    = i > 0 && !done.includes(i - 1);
+    const completed = done.includes(i);
+    const el = document.createElement('div');
+    el.className = 'level-item' + (locked ? ' locked' : '') + (completed ? ' done' : '');
+    el.style.borderLeft = '4px solid ' + (completed ? '#43A047' : locked ? '#d0d5e8' : data.color);
+
+    el.innerHTML = `
+      <div class="linfo">
+        <div class="level-badge" style="background:${locked ? '#d0d5e8' : data.color}">
+          ${completed ? '✓' : locked ? '🔒' : (i + 1)}
+        </div>
+        <div>
+          <div class="ltitle">Level ${i + 1}: ${lv.title}</div>
+          <div class="lcount">${lv.questions.length} questions</div>
+        </div>
+      </div>
+      ${completed ? '<span style="font-size:20px;color:#43A047">✓</span>' : locked ? '' : '<span class="larrow">▶</span>'}
+    `;
+    if (!locked) el.onclick = () => startLevel(i);
+    list.appendChild(el);
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// QUIZ LOGIC
+// ═══════════════════════════════════════════════════════
+function startLevel(lvIdx) {
+  currentLevel = lvIdx;
+  currentQ     = 0;
+  score        = 0;
+  answered     = false;
+  const data   = SUBJECTS[currentSubject];
+  document.getElementById('quiz-level-label').textContent =
+    data.icon + ' Level ' + (lvIdx + 1) + ': ' + data.levels[lvIdx].title;
+  document.getElementById('quiz-score').textContent = '0';
+  document.getElementById('quiz-progress').style.background = data.color;
+  renderQuestion();
+  showScreen('screen-quiz');
+}
+
+function renderQuestion() {
+  const lv    = SUBJECTS[currentSubject].levels[currentLevel];
+  const q     = lv.questions[currentQ];
+  const total = lv.questions.length;
+  const isAr  = !!lv.arabic;
+
+  document.getElementById('q-num').textContent = 'Question ' + (currentQ + 1) + ' of ' + total;
+  const qtEl = document.getElementById('q-text');
+  qtEl.textContent = q.q;
+  qtEl.className = 'q-text' + (isAr ? ' arabic-text' : '');
+
+  const pct = (currentQ / total) * 100;
+  document.getElementById('quiz-progress').style.width = pct + '%';
+  document.getElementById('quiz-score').textContent = score;
+
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn' + (isAr ? ' arabic-text' : '');
+    btn.innerHTML = `<span class="opt-letter">${String.fromCharCode(65 + i)}</span> ${opt.replace(/^[ABCD][))\．]/,'').trim()}`;
+    btn.onclick = () => selectAnswer(i);
+    grid.appendChild(btn);
+  });
+
+  document.getElementById('feedback-bar').className = 'feedback-bar';
+  document.getElementById('feedback-bar').textContent = '';
+  const nb = document.getElementById('next-btn');
+  nb.className = 'next-btn';
+  nb.textContent = currentQ === lv.questions.length - 1 ? '🏁 See Results' : 'Next Question →';
+  answered = false;
+}
+
+function selectAnswer(idx) {
+  if (answered) return;
+  answered = true;
+  const lv = SUBJECTS[currentSubject].levels[currentLevel];
+  const q  = lv.questions[currentQ];
+  const correct = q.ans;
+  const btns = document.querySelectorAll('.option-btn');
+
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (i === correct) b.classList.add('correct');
+    else if (i === idx && idx !== correct) b.classList.add('wrong');
+  });
+
+  const fb = document.getElementById('feedback-bar');
+  if (idx === correct) {
+    score++;
+    document.getElementById('quiz-score').textContent = score;
+    fb.textContent = '🎉 Correct! Great job!';
+    fb.className = 'feedback-bar correct';
+  } else {
+    fb.textContent = '❌ Not quite! The correct answer is highlighted in green.';
+    fb.className = 'feedback-bar wrong';
+  }
+
+  document.getElementById('next-btn').classList.add('visible');
+}
+
+function nextQuestion() {
+  if (!answered) return;
+  const lv = SUBJECTS[currentSubject].levels[currentLevel];
+  currentQ++;
+  if (currentQ >= lv.questions.length) {
+    showResults();
+  } else {
+    renderQuestion();
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// RESULTS
+// ═══════════════════════════════════════════════════════
+function showResults() {
+  const lv    = SUBJECTS[currentSubject].levels[currentLevel];
+  const total = lv.questions.length;
+  const pct   = score / total;
+
+  // Mark as complete
+  if (!progress[currentSubject]) progress[currentSubject] = [];
+  if (!progress[currentSubject].includes(currentLevel)) {
+    progress[currentSubject].push(currentLevel);
+  }
+
+  let emoji, title, stars;
+  if (pct === 1)        { emoji = '🏆'; title = 'PERFECT SCORE!';    stars = '⭐⭐⭐'; }
+  else if (pct >= 0.8)  { emoji = '🎉'; title = 'Excellent Work!';   stars = '⭐⭐⭐'; }
+  else if (pct >= 0.6)  { emoji = '😊'; title = 'Good Job!';         stars = '⭐⭐'; }
+  else if (pct >= 0.4)  { emoji = '📚'; title = 'Keep Practising!';  stars = '⭐'; }
+  else                  { emoji = '💪'; title = 'Try Again!';         stars = ''; }
+
+  document.getElementById('results-emoji').textContent = emoji;
+  document.getElementById('results-title').textContent = title;
+  document.getElementById('results-stars').textContent = stars;
+  document.getElementById('results-score').textContent = score;
+  document.querySelector('#results-score + span').textContent = '/' + total;
+  document.getElementById('results-sub').textContent =
+    'You answered ' + score + ' out of ' + total + ' correctly! (' + Math.round(pct * 100) + '%)';
+
+  showScreen('screen-results');
+}
+
+function retryLevel() {
+  // Remove from progress so it can be retried
+  if (progress[currentSubject]) {
+    const idx = progress[currentSubject].indexOf(currentLevel);
+    if (idx > -1) progress[currentSubject].splice(idx, 1);
+  }
+  startLevel(currentLevel);
+}
+</script>
+</body>
+</html>
